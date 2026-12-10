@@ -1,6 +1,6 @@
 """Brown-Butter Maple Donuts — make.fun Donut Duel entry.
 
-Writes one donut recipe (814 characters) to /output/entry.txt.
+Writes one donut recipe (813 characters) to /output/entry.txt.
 Stdlib only, deterministic: the same bytes on every run.
 """
 import os
@@ -32,7 +32,13 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(RECIPE)
-    print(f"wrote {len(RECIPE)} characters to {path}")
+    # Verify the write: read back and require an exact match, so a
+    # truncated or mis-encoded file can never pass silently.
+    with open(path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != RECIPE or not (1 <= len(written) <= 1000):
+        raise SystemExit(f"entry verification failed: {len(written)} chars read back")
+    print(f"wrote {len(RECIPE)} characters to {path} (verified)")
 
 
 if __name__ == "__main__":
